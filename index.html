@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delivery Chronology — Mayush Mobile Program</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root{
+  --bg:#f2f4f8;
+  --card:#ffffff;
+  --border:#e7eaf1;
+  --border-soft:#eef1f6;
+  --ink:#1c2130;
+  --ink-soft:#4c5468;
+  --muted:#8890a2;
+  --muted-2:#aeb4c2;
+
+  --teal:#0f9488;
+  --teal-dark:#0a6d63;
+  --teal-bg:#e2f6f3;
+  --teal-line:#0f9488;
+
+  --amber-bg:#fdead0; --amber-ink:#a8620d;
+  --blue-bg:#dfeafd;  --blue-ink:#1c5fd6;
+  --violet-bg:#ece5fb; --violet-ink:#6c28d9;
+  --mint-bg:#d8f3ed;  --mint-ink:#0e7469;
+  --rose-bg:#fbe1eb;  --rose-ink:#c11a63;
+  --slate-bg:#e7eaf1; --slate-ink:#525b70;
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Plus Jakarta Sans', sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.icon{width:16px;height:16px;display:block;}
+
+/* ===== Topbar ===== */
+.topbar{
+  height:64px; background:var(--card); border-bottom:1px solid var(--border);
+  display:flex; align-items:center; padding:0 24px; gap:20px;
+  position:sticky; top:0; z-index:20;
+}
+.logo{ display:flex; align-items:center; gap:10px; }
+.logo .mark{
+  width:32px;height:32px;border-radius:9px;
+  background:linear-gradient(135deg,var(--teal),var(--teal-dark));
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:800;font-size:14px;
+}
+.logo .word{ font-weight:800; font-size:15px; letter-spacing:.01em; }
+.logo .sub{ font-size:10.5px; color:var(--muted); letter-spacing:.14em; text-transform:uppercase; margin-top:1px; }
+.topbar .spacer{flex:1;}
+.icon-btn{
+  width:36px;height:36px;border-radius:50%;border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;color:var(--muted);
+  background:#fff; cursor:pointer;
+}
+.user-pill{
+  display:flex;align-items:center;gap:9px; padding:6px 12px 6px 6px;
+  border:1px solid var(--border); border-radius:999px; cursor:pointer; background:#fff;
+}
+.avatar{
+  width:26px;height:26px;border-radius:50%; background:var(--teal-bg); color:var(--teal-dark);
+  display:flex;align-items:center;justify-content:center; font-size:11px; font-weight:700;
+}
+.user-pill .name{ font-size:12.5px; font-weight:600; color:var(--ink); }
+.user-pill .role{ font-size:10.5px; color:var(--muted); }
+
+/* ===== Shell ===== */
+.shell{ display:flex; min-height:calc(100vh - 64px); }
+.sidebar{
+  width:224px; background:var(--card); border-right:1px solid var(--border);
+  padding:22px 12px; flex-shrink:0;
+}
+.side-label{ font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted-2); padding:0 12px 10px; }
+.side-item{
+  display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:10px;
+  color:var(--ink-soft); font-size:13px; font-weight:600; cursor:pointer; margin-bottom:2px;
+  border-left:3px solid transparent;
+}
+.side-item svg{ opacity:.75; }
+.side-item.active{ background:var(--teal-bg); color:var(--teal-dark); border-left:3px solid var(--teal); }
+.side-item.active svg{ opacity:1; }
+.side-item:not(.active):hover{ background:var(--bg); }
+.side-divider{ height:1px; background:var(--border-soft); margin:16px 4px; }
+
+.main{ flex:1; padding:28px 32px 60px; min-width:0; }
+
+.page-head{ margin-bottom:22px; }
+.page-head h1{ font-size:23px; font-weight:800; margin:0 0 6px; letter-spacing:-.01em; }
+.page-head p{ font-size:13px; color:var(--muted); margin:0; max-width:620px; line-height:1.6; }
+
+/* ===== Tabs ===== */
+.tabs{ display:flex; gap:26px; border-bottom:1px solid var(--border); margin-bottom:24px; }
+.tab{
+  font-size:13.5px; font-weight:600; color:var(--muted); padding:0 2px 13px;
+  cursor:pointer; border-bottom:2px solid transparent; user-select:none;
+}
+.tab.active{ color:var(--ink); border-bottom-color:var(--teal); }
+
+/* ===== Layout grid ===== */
+.grid{ display:grid; grid-template-columns:308px 1fr; gap:20px; align-items:start; }
+@media (max-width:980px){ .grid{ grid-template-columns:1fr; } }
+
+.card{
+  background:var(--card); border:1px solid var(--border); border-radius:16px;
+  box-shadow:0 1px 2px rgba(16,24,40,.03);
+}
+.card-pad{ padding:20px 22px; }
+
+.card-title{ display:flex; align-items:center; gap:9px; font-size:13.5px; font-weight:700; color:var(--ink); }
+.card-title svg{ color:var(--teal); }
+
+/* field */
+.field-label{ font-size:11px; color:var(--muted); font-weight:600; margin:18px 0 8px; }
+.field{
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:12.5px; font-weight:600;
+}
+.field span.range{ color:var(--ink); }
+.field svg{ color:var(--muted); }
+
+/* ring */
+.ring-wrap{ display:flex; align-items:center; gap:16px; margin-top:20px; }
+.ring-num{ font-size:24px; font-weight:800; }
+.ring-sub{ font-size:11.5px; color:var(--muted); font-weight:600; margin-top:2px; }
+.ring-meta{ font-size:11px; color:var(--muted-2); margin-top:6px; }
+
+/* mini milestone list */
+.mini-list{ margin-top:18px; display:flex; flex-direction:column; }
+.mini-item{
+  display:flex; align-items:center; gap:11px; padding:11px 0; border-top:1px solid var(--border-soft);
+}
+.mini-item:first-child{ border-top:1px solid var(--border-soft); }
+.mini-bar{ width:3px; align-self:stretch; border-radius:3px; }
+.mini-body{ flex:1; min-width:0; }
+.mini-body .t{ font-size:12.3px; font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.mini-body .s{ font-size:10.8px; color:var(--muted); margin-top:2px; }
+.badge{
+  width:34px;height:34px;border-radius:50%; display:flex;align-items:center;justify-content:center;
+  font-size:10.5px; font-weight:800; flex-shrink:0;
+}
+
+/* ===== Gantt card ===== */
+.gantt-card{ overflow:hidden; }
+.gantt-head{
+  display:flex; align-items:center; justify-content:space-between; padding:18px 22px;
+  border-bottom:1px solid var(--border); flex-wrap:wrap; gap:14px;
+}
+.stat-row{ display:flex; gap:26px; }
+.stat{ text-align:left; }
+.stat .v{ font-size:16px; font-weight:800; }
+.stat .l{ font-size:10.5px; color:var(--muted); font-weight:600; margin-top:1px; }
+.stat-divider{ width:1px; align-self:stretch; background:var(--border); }
+
+.gantt-scroll{ overflow-x:auto; }
+.gantt{ display:grid; grid-template-columns:246px repeat(14, 54px); min-width:246px; }
+
+.hdr-label,.hdr-sprint{
+  position:sticky; top:64px; z-index:5; background:#fbfcfd;
+  border-bottom:1px solid var(--border); padding:12px 0;
+  font-size:10px; font-weight:700; color:var(--muted); letter-spacing:.04em;
+}
+.hdr-label{ position:sticky; left:0; z-index:6; padding-left:22px; grid-column:1; display:flex; align-items:center; }
+.hdr-sprint{ text-align:center; }
+.hdr-sprint.baseline{ background:var(--teal-bg); color:var(--teal-dark); }
+
+.phase-row{
+  grid-column:1/-1; display:flex; align-items:center; gap:9px;
+  padding:14px 22px 8px; background:var(--card);
+}
+.phase-row .dot{ width:8px;height:8px;border-radius:50%; }
+.phase-row .name{ font-size:11.5px; font-weight:700; color:var(--ink-soft); }
+.phase-row .range{ font-size:10.5px; color:var(--muted-2); font-weight:600; }
+.phase-row .rule{ flex:1; height:1px; background:var(--border-soft); }
+
+.row-label{
+  position:sticky; left:0; z-index:2; background:var(--card);
+  padding:0 16px 0 22px; font-size:12.2px; font-weight:600; color:var(--ink-soft);
+  line-height:1.3; display:flex; align-items:center; min-height:44px;
+  border-bottom:1px solid var(--border-soft);
+}
+.data-row-bg{ grid-column:2/-1; border-bottom:1px solid var(--border-soft); }
+.gantt-row:hover .row-label, .gantt-row:hover .data-row-bg{ background:#fafbfd; }
+
+.guide{ border-right:1px solid var(--border-soft); z-index:0; }
+.guide.baseline{ background:rgba(15,148,136,.05); border-right:1px solid rgba(15,148,136,.25); }
+
+.pill{
+  align-self:center; height:24px; margin:0 3px; border-radius:7px;
+  display:flex; align-items:center; padding:0 9px; font-size:10.6px; font-weight:700;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; z-index:3;
+}
+.pill.narrow{ padding:0; justify-content:center; }
+
+.ext-label{
+  align-self:center; font-size:10.6px; font-weight:600; color:var(--ink-soft);
+  white-space:nowrap; z-index:3; padding-left:8px;
+}
+
+.gate{
+  align-self:center; justify-self:center; width:18px; height:18px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; z-index:4;
+  box-shadow:0 0 0 3px #fff;
+}
+.gate svg{ width:9px; height:9px; }
+
+/* ===== Milestones tab (full cards) ===== */
+.mstone-list{ display:flex; flex-direction:column; gap:12px; }
+.mstone-card{
+  display:flex; gap:16px; padding:18px 20px; border-radius:14px; background:var(--card);
+  border:1px solid var(--border); align-items:flex-start;
+}
+.mstone-card .badge{ width:44px;height:44px; font-size:12px; }
+.mstone-body{ flex:1; }
+.mstone-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.mstone-top h3{ font-size:14.5px; font-weight:700; margin:0; }
+.tag-pill{ font-size:10px; font-weight:700; padding:4px 10px; border-radius:999px; letter-spacing:.02em; }
+.mstone-body p{ font-size:12.5px; color:var(--muted); line-height:1.65; margin:8px 0 0; }
+
+.hidden{ display:none; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">
+    <div class="mark">M</div>
+    <div>
+      <div class="word">Mayush</div>
+      <div class="sub">Mobile program</div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <div class="icon-btn" title="Help">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.9.4-1.5 1-1.5 2.2" stroke-linecap="round"/><circle cx="12" cy="17" r=".6" fill="currentColor" stroke="none"/></svg>
+  </div>
+  <div class="user-pill">
+    <div class="avatar">S</div>
+    <div>
+      <div class="name">Solaymane</div>
+      <div class="role">Program lead</div>
+    </div>
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px;color:var(--muted)"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+</div>
+
+<div class="shell">
+  <div class="sidebar">
+    <div class="side-label">Program</div>
+    <div class="side-item">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
+      Overview
+    </div>
+    <div class="side-item active">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10" stroke-linecap="round"/></svg>
+      Chronology
+    </div>
+    <div class="side-item">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3v18M5 4h11l-2.2 3.5L16 11H5" stroke-linejoin="round"/></svg>
+      Milestones
+    </div>
+    <div class="side-divider"></div>
+    <div class="side-label">Resources</div>
+    <div class="side-item">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/></svg>
+      Documentation
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="page-head">
+      <h1>Delivery chronology</h1>
+      <p>Gantt-style sequencing of the mobile program. Sprint numbers are relative — S0 through S13 — no calendar dates or team capacity are assumed.</p>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" data-tab="sequence">Workstream sequence</div>
+      <div class="tab" data-tab="milestones">Milestones</div>
+    </div>
+
+    <div class="grid">
+      <!-- LEFT COLUMN -->
+      <div class="card card-pad">
+        <div class="card-title">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 3v3M16 3v3" stroke-linecap="round"/></svg>
+          Program estimate
+        </div>
+
+        <div class="field-label">Planning horizon</div>
+        <div class="field">
+          <span class="range">Sprint 0 &rarr; Sprint 13</span>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 3v3M16 3v3" stroke-linecap="round"/></svg>
+        </div>
+
+        <div class="ring-wrap">
+          <svg width="76" height="76" viewBox="0 0 76 76">
+            <circle cx="38" cy="38" r="32" fill="none" stroke="var(--border)" stroke-width="8"/>
+            <circle cx="38" cy="38" r="32" fill="none" stroke="var(--teal)" stroke-width="8" stroke-linecap="round"
+              stroke-dasharray="201" stroke-dashoffset="4" transform="rotate(-90 38 38)"/>
+          </svg>
+          <div>
+            <div class="ring-num">14</div>
+            <div class="ring-sub">Sprints planned</div>
+            <div class="ring-meta">23 workstreams &middot; 6 phases</div>
+          </div>
+        </div>
+
+        <div class="field-label" style="margin-top:24px;">Upcoming gates</div>
+        <div class="mini-list" id="miniList"></div>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div id="panel-sequence">
+        <div class="card gantt-card">
+          <div class="gantt-head">
+            <div class="card-title">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V4M4 20h16M8 16v-6M13 16V8M18 16v-3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Gantt chart
+            </div>
+            <div class="stat-row">
+              <div class="stat"><div class="v">6</div><div class="l">Phases</div></div>
+              <div class="stat-divider"></div>
+              <div class="stat"><div class="v">23</div><div class="l">Workstreams</div></div>
+              <div class="stat-divider"></div>
+              <div class="stat"><div class="v">7</div><div class="l">Milestones</div></div>
+            </div>
+          </div>
+          <div class="gantt-scroll">
+            <div class="gantt" id="gantt"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="panel-milestones" class="hidden">
+        <div class="mstone-list" id="mstoneList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SPRINTS = 14;
+
+const PHASES = {
+  foundation:   { name:"Foundation",              range:"S0 – S2",  bg:"var(--amber-bg)",  ink:"var(--amber-ink)" },
+  customer:     { name:"Customer experience",     range:"S2 – S6",  bg:"var(--blue-bg)",   ink:"var(--blue-ink)" },
+  commerce:     { name:"Commerce",                range:"S6 – S8",  bg:"var(--violet-bg)", ink:"var(--violet-ink)" },
+  seller:       { name:"Seller & delivery",       range:"S8 – S11", bg:"var(--mint-bg)",   ink:"var(--mint-ink)" },
+  intelligence: { name:"Intelligence & design",   range:"S11 – S13",bg:"var(--rose-bg)",   ink:"var(--rose-ink)" },
+  quality:      { name:"Quality gate",            range:"S5 – S13", bg:"var(--slate-bg)",  ink:"var(--slate-ink)" },
+};
+
+const groups = [
+  { key:"foundation", rows:[
+    { name:"Existing platform audit and actor matrix", segments:[[0,0]], milestone:null },
+    { name:"Framework and architecture decision", segments:[[0,0]], milestone:1 },
+    { name:"Complete mobile API contract / OpenAPI", segments:[[0,1]], milestone:2 },
+    { name:"Mobile design system and wireframes", segments:[[0,1]], milestone:2 },
+    { name:"Mobile app foundation and CI/CD", segments:[[1,1]], milestone:2 },
+  ]},
+  { key:"customer", rows:[
+    { name:"Customer authentication and profile", segments:[[2,2]], milestone:3 },
+    { name:"Home screen and existing merchandising", segments:[[3,3]], milestone:4 },
+    { name:"Catalog, categories, brands, search", segments:[[4,4]], milestone:5 },
+    { name:"Product details and variants", segments:[[5,5]], milestone:6 },
+    { name:"Wishlist, follows, reviews, viewed products", segments:[[5,5]], milestone:6 },
+  ]},
+  { key:"commerce", rows:[
+    { name:"Cart, shipping, coupons, checkout", segments:[[6,6]], milestone:7 },
+    { name:"Payment-token mobile API and payment security", segments:[[6,6]], milestone:7 },
+    { name:"Orders, refunds, invoices, reorder", segments:[[7,7]], milestone:8 },
+    { name:"Notifications, chat, wallet, loyalty", segments:[[7,7]], milestone:8 },
+  ]},
+  { key:"seller", rows:[
+    { name:"Seller mobile core workspace", segments:[[8,8]], milestone:9 },
+    { name:"Seller optional modules: POS, wholesale, auction, preorder", segments:[[9,9]], milestone:10 },
+    { name:"Delivery operator mobile workflow", segments:[[10,10]], milestone:11 },
+    { name:"Limited admin / staff operational actions", segments:[[10,10]], milestone:11 },
+  ]},
+  { key:"intelligence", rows:[
+    { name:"Rule-based recommendations", segments:[[11,11]], milestone:12 },
+    { name:"Interior Designer role definition / workflow", segments:[[11,12]], milestone:13 },
+    { name:"Curated design inspiration", segments:[[3,4],[12,12]], milestone:13 },
+    { name:"Generative AI inspiration", segments:[[12,12]], milestone:13 },
+  ]},
+  { key:"quality", rows:[
+    { name:"Full QA, security, accessibility, release hardening", segments:[[5,12]], milestone:13 },
+  ]},
+];
+
+const milestonesData = [
+  { name:"Platform baseline approved", sprint:0, phase:"foundation", result:"Verified actors, APIs, dependencies, risks, and framework decision criteria." },
+  { name:"Mobile foundation ready", sprint:2, phase:"foundation", result:"App shell, API client, secure storage, design system, CI." },
+  { name:"Customer discovery alpha", sprint:5, phase:"customer", result:"Authentication, home, catalog, search, product details, curated inspiration." },
+  { name:"Commerce beta", sprint:7, phase:"commerce", result:"Cart, shipping, payment, checkout, orders, refunds." },
+  { name:"Seller / delivery expansion", sprint:10, phase:"seller", result:"Seller core, optional seller modules, delivery workflow, limited admin operations." },
+  { name:"Intelligence phase", sprint:13, phase:"intelligence", result:"Recommendations, designer workflow, curated inspiration, controlled AI capability." },
+  { name:"Production release gate", sprint:13, phase:"quality", result:"Security, API, QA, accessibility, performance, and operational approval." },
+];
+
+function el(tag, cls){ const d = document.createElement(tag); if(cls) d.className = cls; return d; }
+
+/* ---- Gantt build ---- */
+const gantt = document.getElementById('gantt');
+let row = 1;
+
+const hLabel = el('div','hdr-label'); hLabel.textContent = 'Workstream / Epic';
+hLabel.style.gridRow = row;
+gantt.appendChild(hLabel);
+for(let s=0;s<SPRINTS;s++){
+  const h = el('div','hdr-sprint' + (s===0?' baseline':''));
+  h.style.gridRow = row; h.style.gridColumn = s+2;
+  h.textContent = 'S'+s;
+  gantt.appendChild(h);
+}
+row++;
+
+groups.forEach(g=>{
+  const ph = PHASES[g.key];
+  const pr = el('div','phase-row');
+  pr.style.gridRow = row;
+  pr.innerHTML = '<span class="dot" style="background:'+ph.ink+'"></span><span class="name">'+ph.name+'</span><span class="range">'+ph.range+'</span><span class="rule"></span>';
+  gantt.appendChild(pr);
+  row++;
+
+  g.rows.forEach(r=>{
+    const bg = el('div','gantt-row');
+    bg.style.display = 'contents';
+
+    const lbl = el('div','row-label');
+    lbl.style.gridRow = row; lbl.style.gridColumn = 1;
+    lbl.textContent = r.name;
+    gantt.appendChild(lbl);
+
+    const rowBg = el('div','data-row-bg');
+    rowBg.style.gridRow = row; rowBg.style.gridColumn = '2 / -1';
+    gantt.appendChild(rowBg);
+
+    r.segments.forEach(seg=>{
+      const span = seg[1]-seg[0]+1;
+      const pill = el('div', span>=2 ? 'pill' : 'pill narrow');
+      pill.style.gridRow = row;
+      pill.style.gridColumn = (seg[0]+2) + ' / ' + (seg[1]+3);
+      pill.style.background = ph.bg;
+      pill.style.color = ph.ink;
+      if(span>=2){ pill.textContent = r.name.split(',')[0].split(' and ')[0]; }
+      gantt.appendChild(pill);
+    });
+
+    if(r.milestone !== null){
+      const gate = el('div','gate');
+      gate.style.gridRow = row; gate.style.gridColumn = r.milestone+2;
+      gate.style.background = ph.ink;
+      gate.title = 'Milestone gate — S'+r.milestone;
+      gate.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      gantt.appendChild(gate);
+    }
+    row++;
+  });
+});
+
+const totalRows = row;
+for(let s=0;s<SPRINTS;s++){
+  const guide = el('div','guide' + (s===0?' baseline':''));
+  guide.style.gridColumn = s+2;
+  guide.style.gridRow = '2 / ' + totalRows;
+  gantt.insertBefore(guide, gantt.firstChild);
+}
+
+/* ---- Mini milestone list (left column) ---- */
+const miniList = document.getElementById('miniList');
+milestonesData.slice(0,4).forEach(m=>{
+  const ph = PHASES[m.phase];
+  const item = el('div','mini-item');
+  item.innerHTML =
+    '<div class="mini-bar" style="background:'+ph.ink+'"></div>'+
+    '<div class="mini-body"><div class="t">'+m.name+'</div><div class="s">'+ph.name+'</div></div>'+
+    '<div class="badge" style="background:'+ph.bg+';color:'+ph.ink+'">S'+m.sprint+'</div>';
+  miniList.appendChild(item);
+});
+
+/* ---- Full milestone cards ---- */
+const mstoneList = document.getElementById('mstoneList');
+milestonesData.forEach(m=>{
+  const ph = PHASES[m.phase];
+  const card = el('div','mstone-card');
+  card.innerHTML =
+    '<div class="badge" style="background:'+ph.bg+';color:'+ph.ink+'">S'+m.sprint+'</div>'+
+    '<div class="mstone-body">'+
+      '<div class="mstone-top"><h3>'+m.name+'</h3><span class="tag-pill" style="background:'+ph.bg+';color:'+ph.ink+'">'+ph.name+'</span></div>'+
+      '<p>'+m.result+'</p>'+
+    '</div>';
+  mstoneList.appendChild(card);
+});
+
+/* ---- Tabs ---- */
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    const which = tab.dataset.tab;
+    document.getElementById('panel-sequence').classList.toggle('hidden', which!=='sequence');
+    document.getElementById('panel-milestones').classList.toggle('hidden', which!=='milestones');
+  });
+});
+</script>
+</body>
+</html>
