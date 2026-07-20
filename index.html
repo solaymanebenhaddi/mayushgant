@@ -159,21 +159,79 @@ body{
 .stat .l{ font-size:10.5px; color:var(--muted); font-weight:600; margin-top:1px; }
 .stat-divider{ width:1px; align-self:stretch; background:var(--border); }
 
-.gantt-scroll{ overflow-x:auto; }
-.gantt{ display:grid; grid-template-columns:246px repeat(14, 54px); min-width:246px; }
+.gantt-scroll {
+  overflow: auto;
+  max-height: calc(100vh - 220px);
+  min-height: 300px;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+.gantt {
+  display: grid;
+  grid-template-columns: 246px repeat(14, 54px);
+  min-width: max-content;
+}
+
+.gantt-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.gantt-scroll::-webkit-scrollbar-track {
+  background: var(--bg);
+  border-radius: 4px;
+}
+.gantt-scroll::-webkit-scrollbar-thumb {
+  background: var(--muted-2);
+  border-radius: 4px;
+}
+.gantt-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
+body.is-resizing, body.is-resizing * {
+  user-select: none !important;
+  cursor: col-resize !important;
+}
 
 .hdr-label,.hdr-sprint{
-  position:sticky; top:64px; z-index:5; background:#fbfcfd;
+  position:sticky; top:0; z-index:5; background:#fbfcfd;
   border-bottom:1px solid var(--border); padding:12px 0;
   font-size:10px; font-weight:700; color:var(--muted); letter-spacing:.04em;
+  user-select:none;
 }
-.hdr-label{ position:sticky; left:0; z-index:6; padding-left:22px; grid-column:1; display:flex; align-items:center; }
+.hdr-label{ position:sticky; left:0; top:0; z-index:7; padding-left:22px; grid-column:1; display:flex; align-items:center; }
 .hdr-sprint{ text-align:center; }
 .hdr-sprint.baseline{ background:var(--teal-bg); color:var(--teal-dark); }
+
+.col-resizer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 8px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 8;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.col-resizer::after {
+  content: '';
+  width: 2px;
+  height: 50%;
+  background: var(--border);
+  border-radius: 1px;
+  transition: background 0.15s ease, width 0.15s ease;
+}
+.col-resizer:hover::after, .col-resizer.active::after {
+  background: var(--teal);
+  width: 3px;
+}
 
 .phase-row{
   grid-column:1/-1; display:flex; align-items:center; gap:9px;
   padding:14px 22px 8px; background:var(--card);
+  position:sticky; left:0; z-index:3;
 }
 .phase-row .dot{ width:8px;height:8px;border-radius:50%; }
 .phase-row .name{ font-size:11.5px; font-weight:700; color:var(--ink-soft); }
@@ -196,7 +254,9 @@ body{
   align-self:center; height:24px; margin:0 3px; border-radius:7px;
   display:flex; align-items:center; padding:0 9px; font-size:10.6px; font-weight:700;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis; z-index:3;
+  cursor: pointer; transition: filter 0.2s ease, transform 0.15s ease;
 }
+.pill:hover { filter: brightness(0.95); transform: translateY(-1px); }
 .pill.narrow{ padding:0; justify-content:center; }
 
 .ext-label{
@@ -207,9 +267,93 @@ body{
 .gate{
   align-self:center; justify-self:center; width:18px; height:18px; border-radius:50%;
   display:flex; align-items:center; justify-content:center; z-index:4;
-  box-shadow:0 0 0 3px #fff;
+  box-shadow:0 0 0 3px #fff; cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
+.gate:hover { transform: scale(1.25); z-index: 9; box-shadow: 0 0 0 4px rgba(15,148,136,0.3); }
 .gate svg{ width:9px; height:9px; }
+
+/* ===== Gantt Toolbar & Controls ===== */
+.gantt-toolbar {
+  display: flex; flex-direction: column; gap: 12px; width: 100%; margin-top: 14px;
+}
+.gantt-ctrl-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.gantt-search-wrap {
+  position: relative; flex: 1; min-width: 200px; max-width: 340px;
+}
+.gantt-search-input {
+  width: 100%; padding: 7px 12px 7px 32px; border: 1px solid var(--border); border-radius: 8px;
+  font-size: 12px; font-family: inherit; color: var(--ink); background: #fff; outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.gantt-search-input:focus {
+  border-color: var(--teal); box-shadow: 0 0 0 3px rgba(15,148,136,0.12);
+}
+.gantt-search-icon {
+  position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  width: 14px; height: 14px; color: var(--muted); pointer-events: none;
+}
+.density-toggle {
+  display: flex; background: var(--bg); padding: 3px; border-radius: 8px; border: 1px solid var(--border);
+}
+.density-btn {
+  font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 6px; cursor: pointer;
+  color: var(--muted); border: none; background: transparent; transition: all 0.2s;
+}
+.density-btn.active {
+  background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+
+.phase-filter-bar {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+.phase-chip {
+  display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700;
+  padding: 4px 11px; border-radius: 999px; border: 1px solid var(--border);
+  background: #fff; color: var(--ink-soft); cursor: pointer; transition: all 0.2s ease;
+  user-select: none;
+}
+.phase-chip .chip-dot { width: 6px; height: 6px; border-radius: 50%; }
+.phase-chip:hover { border-color: var(--muted-2); transform: translateY(-1px); }
+.phase-chip.active {
+  border-color: var(--ink); background: var(--ink); color: #fff;
+}
+.phase-chip.active .chip-dot { background: #fff !important; }
+
+/* ===== Rich Tooltip ===== */
+.gantt-tooltip {
+  position: fixed; z-index: 1000; pointer-events: none; opacity: 0;
+  transform: translate(-50%, -100%) translateY(-10px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  background: #fff; border: 1px solid var(--border); border-radius: 12px;
+  padding: 12px 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+  min-width: 220px; max-width: 320px;
+}
+.gantt-tooltip.visible {
+  opacity: 1; transform: translate(-50%, -100%) translateY(-14px);
+}
+.tt-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.tt-title { font-size: 13px; font-weight: 800; color: var(--ink); line-height: 1.3; }
+.tt-tag { font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; text-transform: uppercase; white-space: nowrap; }
+.tt-meta { font-size: 11px; color: var(--muted); font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.tt-mstone { margin-top: 6px; padding-top: 6px; border-top: 1px stroke var(--border-soft); font-size: 10.5px; color: var(--teal-dark); font-weight: 700; display: flex; align-items: center; gap: 5px; }
+
+/* ===== Milestone Gate Modal ===== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(15,23,42,0.4); backdrop-filter: blur(4px);
+  z-index: 200; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+}
+.modal-overlay.open { opacity: 1; pointer-events: auto; }
+.modal-card {
+  background: #fff; border-radius: 16px; width: 90%; max-width: 440px; padding: 24px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.18); transform: translateY(12px); transition: transform 0.25s ease;
+}
+.modal-overlay.open .modal-card { transform: translateY(0); }
+.modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.modal-head h3 { font-size: 16px; font-weight: 800; margin: 0; color: var(--ink); }
+.modal-close { cursor: pointer; color: var(--muted); padding: 4px; border-radius: 50%; transition: background 0.2s; }
+.modal-close:hover { background: var(--bg); color: var(--ink); }
 
 /* ===== Milestones tab (full cards) ===== */
 .mstone-list{ display:flex; flex-direction:column; gap:12px; }
@@ -225,6 +369,57 @@ body{
 .mstone-body p{ font-size:12.5px; color:var(--muted); line-height:1.65; margin:8px 0 0; }
 
 .hidden{ display:none; }
+
+/* ===== Chat Bot ===== */
+.chat-overlay {
+  position:fixed; bottom:20px; right:20px; width:340px;
+  background:var(--card); border:1px solid var(--border); border-radius:16px;
+  box-shadow:0 10px 40px rgba(28,33,48,.1);
+  display:flex; flex-direction:column; z-index:100;
+  transform:translateY(0); transition:all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  opacity:1; pointer-events:auto; overflow:hidden;
+}
+.chat-overlay.chat-hidden {
+  transform:translateY(20px); opacity:0; pointer-events:none;
+}
+.chat-head {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px 20px; background:linear-gradient(135deg,var(--teal),var(--teal-dark));
+  color:#fff;
+}
+.chat-title { font-size:14px; font-weight:700; display:flex; align-items:center; gap:8px;}
+.chat-close { cursor:pointer; opacity:0.8; }
+.chat-close:hover { opacity:1; }
+.chat-body { padding:20px; max-height:400px; overflow-y:auto; display:flex; flex-direction:column; gap:12px; background:#fbfcfd;}
+.chat-msg { font-size:13px; line-height:1.5; max-width:85%; padding:10px 14px; border-radius:12px; }
+.chat-msg.bot { background:#fff; border:1px solid var(--border); color:var(--ink); align-self:flex-start; border-bottom-left-radius:4px; }
+.chat-msg.user { background:var(--teal-bg); color:var(--teal-dark); align-self:flex-end; border-bottom-right-radius:4px; font-weight:600;}
+
+/* Awesome Pills */
+.chat-topics { margin-top:8px; display:flex; flex-wrap:wrap; gap:8px; }
+.topic-pill {
+  font-size:12px; font-weight:700; padding:8px 14px; border-radius:999px;
+  background:linear-gradient(180deg, #fff, #f8fafc);
+  border:1px solid var(--border); color:var(--ink-soft);
+  cursor:pointer; transition:all 0.2s ease;
+  box-shadow:0 2px 4px rgba(0,0,0,0.03);
+}
+.topic-pill:hover {
+  border-color:var(--teal); color:var(--teal-dark);
+  transform:translateY(-1px); box-shadow:0 4px 8px rgba(15,148,136,0.1);
+}
+.chat-input-area {
+  display:flex; padding:12px 16px; border-top:1px solid var(--border); background:#fff;
+}
+.chat-input {
+  flex:1; border:none; outline:none; font-size:13px; font-family:inherit; color:var(--ink);
+  background:transparent;
+}
+.chat-send {
+  color:var(--teal); cursor:pointer; display:flex; align-items:center; justify-content:center;
+  padding:4px; border-radius:50%; transition:background 0.2s;
+}
+.chat-send:hover { background:var(--teal-bg); }
 </style>
 </head>
 <body>
@@ -320,16 +515,34 @@ body{
       <div id="panel-sequence">
         <div class="card gantt-card">
           <div class="gantt-head">
-            <div class="card-title">
-              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V4M4 20h16M8 16v-6M13 16V8M18 16v-3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              Gantt chart
+            <div style="display:flex;align-items:center;justify-content:space-between;width:100%;flex-wrap:wrap;gap:14px;">
+              <div class="card-title">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V4M4 20h16M8 16v-6M13 16V8M18 16v-3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Gantt chart
+              </div>
+              <div class="stat-row">
+                <div class="stat"><div class="v">6</div><div class="l">Phases</div></div>
+                <div class="stat-divider"></div>
+                <div class="stat"><div class="v" id="workstreamCount">23</div><div class="l">Workstreams</div></div>
+                <div class="stat-divider"></div>
+                <div class="stat"><div class="v">7</div><div class="l">Milestones</div></div>
+              </div>
             </div>
-            <div class="stat-row">
-              <div class="stat"><div class="v">6</div><div class="l">Phases</div></div>
-              <div class="stat-divider"></div>
-              <div class="stat"><div class="v">23</div><div class="l">Workstreams</div></div>
-              <div class="stat-divider"></div>
-              <div class="stat"><div class="v">7</div><div class="l">Milestones</div></div>
+
+            <!-- Toolbar Controls -->
+            <div class="gantt-toolbar">
+              <div class="gantt-ctrl-row">
+                <div class="gantt-search-wrap">
+                  <svg class="gantt-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input type="text" id="ganttSearch" class="gantt-search-input" placeholder="Search workstreams or epics...">
+                </div>
+                <div class="density-toggle">
+                  <button class="density-btn" data-density="compact">Compact</button>
+                  <button class="density-btn active" data-density="standard">Standard</button>
+                  <button class="density-btn" data-density="expanded">Expanded</button>
+                </div>
+              </div>
+              <div class="phase-filter-bar" id="phaseFilterBar"></div>
             </div>
           </div>
           <div class="gantt-scroll">
@@ -341,6 +554,65 @@ body{
       <div id="panel-milestones" class="hidden">
         <div class="mstone-list" id="mstoneList"></div>
       </div>
+    </div>
+  </div>
+<!-- Floating Tooltip -->
+<div class="gantt-tooltip" id="ganttTooltip">
+  <div class="tt-top">
+    <div class="tt-title" id="ttTitle"></div>
+    <span class="tt-tag" id="ttTag"></span>
+  </div>
+  <div class="tt-meta" id="ttMeta"></div>
+  <div class="tt-mstone hidden" id="ttMstone"></div>
+</div>
+
+<!-- Milestone Gate Modal -->
+<div class="modal-overlay" id="mstoneModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="badge" id="modalBadge"></div>
+        <div>
+          <h3 id="modalTitle"></h3>
+          <span class="tag-pill" id="modalPhaseTag" style="margin-top:4px;display:inline-block;"></span>
+        </div>
+      </div>
+      <div class="modal-close" id="modalClose">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </div>
+    </div>
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-soft);">
+      <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;">Expected Outcome & Gate Criteria</div>
+      <p id="modalResult" style="font-size:13px;color:var(--ink-soft);line-height:1.6;margin:0;"></p>
+    </div>
+  </div>
+</div>
+
+<div class="chat-overlay chat-hidden" id="chatOverlay">
+  <div class="chat-head">
+    <div class="chat-title">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+      Mayush AI Assistant
+    </div>
+    <div class="chat-close" id="chatClose">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </div>
+  </div>
+  <div class="chat-body" id="chatBody">
+    <div class="chat-msg bot">
+      Hi Solaymane! I'm here to help you navigate the mobile program chronology. What would you like to explore?
+    </div>
+    <div class="chat-topics">
+      <div class="topic-pill">Phase sequence</div>
+      <div class="topic-pill">Milestone gates</div>
+      <div class="topic-pill">Commerce beta status</div>
+      <div class="topic-pill">AI inspiration roadmap</div>
+    </div>
+  </div>
+  <div class="chat-input-area">
+    <input type="text" class="chat-input" placeholder="Ask a question..." id="chatInput">
+    <div class="chat-send" id="chatSend">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
     </div>
   </div>
 </div>
@@ -407,18 +679,227 @@ const milestonesData = [
 
 function el(tag, cls){ const d = document.createElement(tag); if(cls) d.className = cls; return d; }
 
+const defaultWidths = [246, ...Array(SPRINTS).fill(54)];
+let colWidths = [...defaultWidths];
+
+function updateGridColumns(){
+  gantt.style.gridTemplateColumns = colWidths.map(w => w + 'px').join(' ');
+}
+
+function attachResizer(headerEl, colIndex){
+  const resizer = el('div', 'col-resizer');
+  resizer.title = 'Drag to resize column (Double-click to reset)';
+  headerEl.appendChild(resizer);
+
+  let startX = 0;
+  let startWidth = 0;
+
+  const onMouseMove = (e) => {
+    const deltaX = e.clientX - startX;
+    const minWidth = colIndex === 0 ? 140 : 35;
+    colWidths[colIndex] = Math.max(minWidth, startWidth + deltaX);
+    updateGridColumns();
+  };
+
+  const onMouseUp = () => {
+    resizer.classList.remove('active');
+    document.body.classList.remove('is-resizing');
+    document.removeEventListener('mousemove', onMouseMove);
+    document.removeEventListener('mouseup', onMouseUp);
+  };
+
+  resizer.addEventListener('mousedown', (e) => {
+    e.stopPropagation();
+    e.preventDefault();
+    startX = e.clientX;
+    startWidth = colWidths[colIndex];
+    resizer.classList.add('active');
+    document.body.classList.add('is-resizing');
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
+  });
+
+  resizer.addEventListener('dblclick', (e) => {
+    e.stopPropagation();
+    colWidths[colIndex] = defaultWidths[colIndex];
+    updateGridColumns();
+  });
+}
+
+/* ---- Tooltip & Modal Logic ---- */
+const ganttTooltip = document.getElementById('ganttTooltip');
+const ttTitle = document.getElementById('ttTitle');
+const ttTag = document.getElementById('ttTag');
+const ttMeta = document.getElementById('ttMeta');
+const ttMstone = document.getElementById('ttMstone');
+
+function showTooltip(e, title, phaseKey, startS, endS, milestoneObj){
+  const ph = PHASES[phaseKey];
+  ttTitle.textContent = title;
+  ttTag.textContent = ph.name;
+  ttTag.style.background = ph.bg;
+  ttTag.style.color = ph.ink;
+
+  const spanTxt = startS === endS ? `Sprint ${startS}` : `Sprint ${startS} → Sprint ${endS}`;
+  ttMeta.textContent = `${spanTxt} • ${ph.name}`;
+
+  if(milestoneObj){
+    ttMstone.classList.remove('hidden');
+    ttMstone.innerHTML = `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px;"><path d="M5 13l4 4L19 7"/></svg> Milestone: ${milestoneObj.name}`;
+  } else {
+    ttMstone.classList.add('hidden');
+  }
+
+  ganttTooltip.style.left = e.clientX + 'px';
+  ganttTooltip.style.top = e.clientY + 'px';
+  ganttTooltip.classList.add('visible');
+}
+
+function hideTooltip(){
+  ganttTooltip.classList.remove('visible');
+}
+
+document.addEventListener('mousemove', (e) => {
+  if(ganttTooltip.classList.contains('visible')){
+    ganttTooltip.style.left = e.clientX + 'px';
+    ganttTooltip.style.top = e.clientY + 'px';
+  }
+});
+
+const mstoneModal = document.getElementById('mstoneModal');
+const modalBadge = document.getElementById('modalBadge');
+const modalTitle = document.getElementById('modalTitle');
+const modalPhaseTag = document.getElementById('modalPhaseTag');
+const modalResult = document.getElementById('modalResult');
+const modalClose = document.getElementById('modalClose');
+
+function openMilestoneModal(mstone){
+  const ph = PHASES[mstone.phase];
+  modalBadge.textContent = 'S' + mstone.sprint;
+  modalBadge.style.background = ph.bg;
+  modalBadge.style.color = ph.ink;
+  modalTitle.textContent = mstone.name;
+  modalPhaseTag.textContent = ph.name;
+  modalPhaseTag.style.background = ph.bg;
+  modalPhaseTag.style.color = ph.ink;
+  modalResult.textContent = mstone.result;
+  mstoneModal.classList.add('open');
+}
+
+if(modalClose){
+  modalClose.addEventListener('click', () => mstoneModal.classList.remove('open'));
+}
+if(mstoneModal){
+  mstoneModal.addEventListener('click', (e) => {
+    if(e.target === mstoneModal) mstoneModal.classList.remove('open');
+  });
+}
+
+/* ---- Filtering & Search State ---- */
+let currentPhaseFilter = 'all';
+let currentSearchQuery = '';
+
+function renderPhaseFilters(){
+  const container = document.getElementById('phaseFilterBar');
+  if(!container) return;
+  container.innerHTML = '';
+
+  const allChip = el('div', 'phase-chip active');
+  allChip.dataset.phase = 'all';
+  allChip.innerHTML = '<span class="chip-dot" style="background:var(--ink)"></span>All phases';
+  allChip.addEventListener('click', () => setPhaseFilter('all', allChip));
+  container.appendChild(allChip);
+
+  Object.keys(PHASES).forEach(key => {
+    const ph = PHASES[key];
+    const chip = el('div', 'phase-chip');
+    chip.dataset.phase = key;
+    chip.innerHTML = `<span class="chip-dot" style="background:${ph.ink}"></span>${ph.name}`;
+    chip.addEventListener('click', () => setPhaseFilter(key, chip));
+    container.appendChild(chip);
+  });
+}
+
+function setPhaseFilter(phaseKey, chipEl){
+  currentPhaseFilter = phaseKey;
+  document.querySelectorAll('.phase-chip').forEach(c => c.classList.remove('active'));
+  chipEl.classList.add('active');
+  filterGantt();
+}
+
+const ganttSearch = document.getElementById('ganttSearch');
+if(ganttSearch){
+  ganttSearch.addEventListener('input', (e) => {
+    currentSearchQuery = e.target.value.toLowerCase().trim();
+    filterGantt();
+  });
+}
+
+function filterGantt(){
+  let visibleCount = 0;
+  groups.forEach(g => {
+    const phaseKey = g.key;
+    const phaseRowEl = g.phaseRowEl;
+    let phaseMatches = false;
+
+    g.rows.forEach(r => {
+      const nameMatch = !currentSearchQuery || r.name.toLowerCase().includes(currentSearchQuery);
+      const phaseMatch = currentPhaseFilter === 'all' || currentPhaseFilter === phaseKey;
+      const isVisible = nameMatch && phaseMatch;
+
+      if(r.rowElements){
+        r.rowElements.forEach(el => {
+          el.style.display = isVisible ? '' : 'none';
+        });
+      }
+
+      if(isVisible){
+        phaseMatches = true;
+        visibleCount++;
+      }
+    });
+
+    if(phaseRowEl){
+      phaseRowEl.style.display = phaseMatches ? 'flex' : 'none';
+    }
+  });
+
+  const countEl = document.getElementById('workstreamCount');
+  if(countEl) countEl.textContent = visibleCount;
+}
+
+/* ---- Density Toggle ---- */
+document.querySelectorAll('.density-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.density-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const mode = btn.dataset.density;
+    let sprintW = 54;
+    if(mode === 'compact') sprintW = 38;
+    else if(mode === 'expanded') sprintW = 80;
+
+    colWidths = [colWidths[0], ...Array(SPRINTS).fill(sprintW)];
+    updateGridColumns();
+  });
+});
+
 /* ---- Gantt build ---- */
 const gantt = document.getElementById('gantt');
 let row = 1;
 
+updateGridColumns();
+
 const hLabel = el('div','hdr-label'); hLabel.textContent = 'Workstream / Epic';
 hLabel.style.gridRow = row;
 gantt.appendChild(hLabel);
+attachResizer(hLabel, 0);
+
 for(let s=0;s<SPRINTS;s++){
   const h = el('div','hdr-sprint' + (s===0?' baseline':''));
   h.style.gridRow = row; h.style.gridColumn = s+2;
   h.textContent = 'S'+s;
   gantt.appendChild(h);
+  attachResizer(h, s+1);
 }
 row++;
 
@@ -428,39 +909,62 @@ groups.forEach(g=>{
   pr.style.gridRow = row;
   pr.innerHTML = '<span class="dot" style="background:'+ph.ink+'"></span><span class="name">'+ph.name+'</span><span class="range">'+ph.range+'</span><span class="rule"></span>';
   gantt.appendChild(pr);
+  g.phaseRowEl = pr;
   row++;
 
   g.rows.forEach(r=>{
-    const bg = el('div','gantt-row');
-    bg.style.display = 'contents';
+    r.rowElements = [];
 
     const lbl = el('div','row-label');
     lbl.style.gridRow = row; lbl.style.gridColumn = 1;
     lbl.textContent = r.name;
     gantt.appendChild(lbl);
+    r.rowElements.push(lbl);
 
     const rowBg = el('div','data-row-bg');
     rowBg.style.gridRow = row; rowBg.style.gridColumn = '2 / -1';
     gantt.appendChild(rowBg);
+    r.rowElements.push(rowBg);
+
+    const milestoneObj = r.milestone !== null ? milestonesData.find(m => m.sprint === r.milestone) : null;
 
     r.segments.forEach(seg=>{
-      const span = seg[1]-seg[0]+1;
-      const pill = el('div', span>=2 ? 'pill' : 'pill narrow');
+      const pill = el('div', 'pill');
       pill.style.gridRow = row;
       pill.style.gridColumn = (seg[0]+2) + ' / ' + (seg[1]+3);
       pill.style.background = ph.bg;
       pill.style.color = ph.ink;
-      if(span>=2){ pill.textContent = r.name.split(',')[0].split(' and ')[0]; }
+      pill.textContent = r.name;
+      
+      pill.addEventListener('mouseenter', (e) => showTooltip(e, r.name, g.key, seg[0], seg[1], milestoneObj));
+      pill.addEventListener('mouseleave', hideTooltip);
+
       gantt.appendChild(pill);
+      r.rowElements.push(pill);
     });
 
     if(r.milestone !== null){
       const gate = el('div','gate');
       gate.style.gridRow = row; gate.style.gridColumn = r.milestone+2;
       gate.style.background = ph.ink;
-      gate.title = 'Milestone gate — S'+r.milestone;
+      
+      let gateTitle = 'Gate — S'+r.milestone;
+      if (milestoneObj) gateTitle += ': ' + milestoneObj.name;
+      gate.title = gateTitle;
+      
       gate.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      
+      if (milestoneObj) {
+        gate.addEventListener('mouseenter', (e) => showTooltip(e, milestoneObj.name, milestoneObj.phase, milestoneObj.sprint, milestoneObj.sprint, milestoneObj));
+        gate.addEventListener('mouseleave', hideTooltip);
+        gate.addEventListener('click', () => openMilestoneModal(milestoneObj));
+      } else {
+        gate.addEventListener('mouseenter', (e) => showTooltip(e, 'Phase Gate', g.key, r.milestone, r.milestone, null));
+        gate.addEventListener('mouseleave', hideTooltip);
+      }
+
       gantt.appendChild(gate);
+      r.rowElements.push(gate);
     }
     row++;
   });
@@ -473,6 +977,8 @@ for(let s=0;s<SPRINTS;s++){
   guide.style.gridRow = '2 / ' + totalRows;
   gantt.insertBefore(guide, gantt.firstChild);
 }
+
+renderPhaseFilters();
 
 /* ---- Mini milestone list (left column) ---- */
 const miniList = document.getElementById('miniList');
@@ -509,6 +1015,113 @@ document.querySelectorAll('.tab').forEach(tab=>{
     document.getElementById('panel-sequence').classList.toggle('hidden', which!=='sequence');
     document.getElementById('panel-milestones').classList.toggle('hidden', which!=='milestones');
   });
+});
+
+/* ---- Sidebar & User Pill Logic ---- */
+const chatOverlay = document.getElementById('chatOverlay');
+
+document.querySelectorAll('.side-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.side-item').forEach(i => i.classList.remove('active'));
+    item.classList.add('active');
+    const text = item.textContent.trim();
+    if (text === 'Chronology') {
+      document.querySelector('.tab[data-tab="sequence"]').click();
+    } else if (text === 'Milestones') {
+      document.querySelector('.tab[data-tab="milestones"]').click();
+    } else {
+      chatOverlay.classList.remove('chat-hidden');
+      addMessage(`You selected the ${text} view. I can help navigate the documentation or overview!`, 'bot');
+    }
+  });
+});
+
+const userPill = document.querySelector('.user-pill');
+if(userPill) {
+  userPill.addEventListener('click', () => {
+    chatOverlay.classList.remove('chat-hidden');
+    addMessage("Welcome to your profile, Solaymane. How can I assist you with your settings?", 'bot');
+  });
+}
+
+/* ---- Chat Bot Logic ---- */
+const helpBtn = document.querySelector('.icon-btn[title="Help"]');
+const chatClose = document.getElementById('chatClose');
+const chatBody = document.getElementById('chatBody');
+
+helpBtn.addEventListener('click', () => {
+  chatOverlay.classList.toggle('chat-hidden');
+});
+chatClose.addEventListener('click', () => {
+  chatOverlay.classList.add('chat-hidden');
+});
+
+function addMessage(text, type) {
+  const msg = el('div', 'chat-msg ' + type);
+  msg.textContent = text;
+  chatBody.appendChild(msg);
+  chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+function generateBotResponse(input) {
+  const query = input.toLowerCase();
+  
+  if (query.includes('phase') || query.includes('sequence')) {
+    const phaseList = Object.keys(PHASES).map(k => `${PHASES[k].name} (${PHASES[k].range})`).join(', ');
+    return `The mobile program is structured in 6 phases: ${phaseList}.`;
+  }
+  if (query.includes('milestone') || query.includes('gate')) {
+    const mList = milestonesData.map(m => `S${m.sprint}: ${m.name}`).join(' | ');
+    return `There are ${milestonesData.length} major milestone gates: ${mList}.`;
+  }
+  if (query.includes('commerce') || query.includes('beta')) {
+    const cRows = groups.find(g => g.key === 'commerce').rows.map(r => r.name).join(', ');
+    return `The Commerce Beta is scheduled for S6–S8. Key workstreams include: ${cRows}.`;
+  }
+  if (query.includes('ai') || query.includes('inspiration') || query.includes('intelligence')) {
+    const iRows = groups.find(g => g.key === 'intelligence').rows.map(r => r.name).join(', ');
+    return `AI & Inspiration (S11–S13) includes: ${iRows}.`;
+  }
+  if (query.includes('hello') || query.includes('hi')) {
+    return "Hello! I can answer questions about phases, milestones, or specific workstreams in the Mayush Mobile Program.";
+  }
+  
+  let found = [];
+  groups.forEach(g => {
+    g.rows.forEach(r => {
+      if(r.name.toLowerCase().includes(query)) found.push(r.name);
+    });
+  });
+  if(found.length > 0) {
+    return `I found these related workstreams: ${found.join(', ')}.`;
+  }
+  
+  return `I have information on 6 phases and 23 workstreams, but I don't see specific details for "${input}". Try asking about "milestones" or "commerce".`;
+}
+
+document.querySelectorAll('.topic-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    addMessage(pill.textContent, 'user');
+    setTimeout(() => {
+      addMessage(generateBotResponse(pill.textContent), 'bot');
+    }, 600);
+  });
+});
+
+const chatInput = document.getElementById('chatInput');
+const chatSend = document.getElementById('chatSend');
+chatSend.addEventListener('click', () => {
+  if (chatInput.value.trim()) {
+    const val = chatInput.value.trim();
+    addMessage(val, 'user');
+    chatInput.value = '';
+    setTimeout(() => {
+      addMessage(generateBotResponse(val), 'bot');
+    }, 600);
+  }
+});
+chatInput.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') chatSend.click();
 });
 </script>
 </body>
